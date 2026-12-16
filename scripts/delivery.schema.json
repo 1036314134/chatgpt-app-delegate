@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "outcome": {
+      "type": "string",
+      "enum": [
+        "completed",
+        "partial",
+        "blocked",
+        "failed"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "description": "Key result and specific metrics, in factual phrases, <= 200 characters."
+    },
+    "assumption_changes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Changed assumptions, parameters or scope. Empty only when unchanged."
+    },
+    "changed_files": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Modified project-relative paths only."
+    },
+    "self_check": {
+      "type": "string",
+      "description": "Checks actually run and pass/fail counts, or not run. <= 120 characters."
+    },
+    "open_risks": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Unresolved blockers or unverified items."
+    }
+  },
+  "required": [
+    "outcome",
+    "summary",
+    "assumption_changes",
+    "changed_files",
+    "self_check",
+    "open_risks"
+  ]
+}
