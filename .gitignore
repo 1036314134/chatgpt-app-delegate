@@ -30,3 +30,15 @@ handoff.md
 done.json
 runs/
 *.args.json
+
+# Host-specific instructions, adapters and offline fixtures stay on this machine.
+/library/
+/private/
+*.bak
+*.private.*
+snapshot_*.json
+check_*.json
+*.sqlite
+*.db
+*.tar
+*.7z

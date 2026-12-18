@@ -20,7 +20,7 @@ export function isRelativeFile(p) {
     !/^[\\/]|[:\u0000-\u001f]/.test(p.trim()) && !p.split(/[\\/]/).includes("..");
 }
 
-function normalizeRelPath(p) {
+export function normalizeRelPath(p) {
   if (!p) return "";
   return String(p)
     .trim()
@@ -69,11 +69,11 @@ export function writeHandoff(dir) {
   fs.writeFileSync(path.join(dir, "handoff.md"), body.join("\n"), {encoding:"utf8", flag:"wx"});
 }
 
-function cleanPlainString(val, maxChars) {
+export function cleanPlainString(val, maxChars) {
   if (val === null || val === undefined) return "";
   let text = typeof val === "string" ? val : JSON.stringify(val);
   text = text.replace(/```[\s\S]*?```/g, "[code omitted]");
-  text = text.replace(/\s+/g, " ").trim();
+  text = text.replace(/<\/?(?:DERIVATION_LOG|DELIVERY_SUMMARY_JSON)>/gi, "").replace(/\s+/g, " ").trim();
   if (text.length > maxChars) {
     return `${text.slice(0, Math.max(0, maxChars - 1))}…`;
   }

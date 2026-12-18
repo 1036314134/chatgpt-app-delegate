@@ -479,3 +479,34 @@ test("receipts cannot contain traversal or absolute project paths",()=>{
     assert.equal(sanitizeDelivery({...result(),changed_files:[p]}).formatStatus,"summary_invalid");
   }
 });
+
+
+test("a catalog change below the recommendation still requires new consent", async t => {
+  const {bridge, state, confirm} = setup(t);
+  const input = confirm();
+  state.models = state.models.map((spec, i) => i === 1 ? {...spec, efforts:["low"]} : spec);
+  await assert.rejects(bridge.dispatch("create-thread", input), /CATALOG_CHANGED_RECONFIRM/);
+  assert.equal(state.calls.length, 0);
+});
+
+test("a confirmation can expire during project lookup", async t => {
+  const {bridge, api, state, confirm, cwd} = setup(t);
+  const input = confirm("foreground");
+  const expired = Date.now() + 16 * 60_000;
+  api.foregroundTarget = async () => {
+    t.mock.method(Date, "now", () => expired);
+    return {cwd};
+  };
+  await assert.rejects(bridge.dispatch("create-thread", input), /CONFIRMATION_EXPIRED/);
+  assert.equal(state.calls.length, 0);
+});
+
+test("local commands and alternate launch settings cannot enter normal requests", async t => {
+  const {bridge, confirm, state} = setup(t);
+  const input = confirm();
+  for (const extra of [{verificationCommands:[]}, {projectId:"other"}, {environment:{}}, {target:{}}]) {
+    await assert.rejects(bridge.dispatch("create-thread", {...input, ...extra}), /UNKNOWN_INPUT_FIELD/);
+  }
+  await assert.rejects(bridge.execute("create-thread", {json:"{}"}), /INVALID_OPTION/);
+  assert.equal(state.calls.length, 0);
+});

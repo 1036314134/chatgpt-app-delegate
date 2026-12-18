@@ -82,7 +82,7 @@ export function checkRouting(home = APP_HOME) {
   const store = /^\s*cli_auth_credentials_store\s*=\s*(\w+)/mi.exec(config)?.[1] ?? "file";
   requireCondition(["file", "keyring", "auto"].includes(store), "UNSUPPORTED_AUTH_STORE");
   const dotenv = read(".env");
-  requireCondition(!/^\s*(?:export\s+)?(?:OPENAI_|CODEX_|AZURE_OPENAI_|CHATGPT_)[\w]*\s*=/im.test(dotenv),
+  requireCondition(!/^\s*(?:export\s+)?(?:OPENAI_|CODEX_|AGENT_SWITCH_|AZURE_OPENAI_|CHATGPT_)[\w]*\s*=/im.test(dotenv),
     "DESKTOP_ENV_OVERRIDE");
   return store;
 }
